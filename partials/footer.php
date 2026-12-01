@@ -18,6 +18,7 @@ declare(strict_types=1);
       search: window.__INITIAL_FILTERS__?.q || '',
       category: window.__INITIAL_FILTERS__?.category || 'All',
       pantryTerms: window.__INITIAL_FILTERS__?.ingredients || [],
+      liveIngredient: '',
       pendingDeleteId: null,
       activeDetailId: null,
     };
@@ -86,10 +87,22 @@ declare(strict_types=1);
       });
     });
 
+    function getEffectivePantryTerms() {
+      const liveTerms = (state.liveIngredient || '')
+        .split(',')
+        .map((t) => t.trim().toLowerCase())
+        .filter(Boolean);
+      const combined = [...state.pantryTerms];
+      for (const t of liveTerms) {
+        if (!combined.includes(t)) combined.push(t);
+      }
+      return combined;
+    }
+
     function filterRecipesLocally() {
       const q = state.search.trim().toLowerCase();
       const cat = (state.category || 'All').trim().toLowerCase();
-      const terms = state.pantryTerms.map((t) => t.trim().toLowerCase()).filter(Boolean);
+      const terms = getEffectivePantryTerms();
       const hasPantry = terms.length > 0;
 
       const filtered = [];
@@ -144,9 +157,10 @@ declare(strict_types=1);
       }
 
       const params = new URLSearchParams();
+      const effectiveTerms = getEffectivePantryTerms();
       if (state.search.trim()) params.set('q', state.search.trim());
       if (state.category && state.category !== 'All') params.set('category', state.category);
-      if (state.pantryTerms.length > 0) params.set('ingredients', state.pantryTerms.join(','));
+      if (effectiveTerms.length > 0) params.set('ingredients', effectiveTerms.join(','));
 
       const url = '/api/read.php' + (params.toString() ? '?' + params.toString() : '');
       try {
@@ -159,7 +173,7 @@ declare(strict_types=1);
           return;
         }
         state.recipes = data.recipes || [];
-        if (!state.search.trim() && (!state.category || state.category === 'All') && state.pantryTerms.length === 0) {
+        if (!state.search.trim() && (!state.category || state.category === 'All') && effectiveTerms.length === 0) {
           state.allRecipes = state.recipes;
         }
         renderActiveChips();
@@ -223,7 +237,7 @@ declare(strict_types=1);
 
     function renderRecipes() {
       if (!gridEl || !emptyStateEl) return;
-      const hasPantry = state.pantryTerms.length > 0;
+      const hasPantry = getEffectivePantryTerms().length > 0;
       const count = state.recipes.length;
 
       if (countLabelEl) {
@@ -578,17 +592,40 @@ declare(strict_types=1);
     });
 
     function addPantryTerm(raw) {
-      const clean = raw.trim().toLowerCase();
-      if (!clean) return;
-      if (!state.pantryTerms.includes(clean)) {
-        state.pantryTerms.push(clean);
+      const parts = String(raw || '')
+        .split(',')
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean);
+      if (parts.length === 0) return;
+
+      let added = false;
+      for (const clean of parts) {
+        if (!state.pantryTerms.includes(clean)) {
+          state.pantryTerms.push(clean);
+          added = true;
+        }
+      }
+      state.liveIngredient = '';
+      if (added) {
         refreshRecipes();
       }
     }
 
+    let ingredientTimer = null;
+    ingredientInputEl?.addEventListener('input', () => {
+      state.liveIngredient = ingredientInputEl.value;
+      clearTimeout(ingredientTimer);
+      state.recipes = filterRecipesLocally();
+      renderRecipes();
+      ingredientTimer = setTimeout(() => {
+        refreshRecipes();
+      }, 220);
+    });
+
     ingredientAddForm?.addEventListener('submit', (e) => {
       e.preventDefault();
       if (!ingredientInputEl) return;
+      clearTimeout(ingredientTimer);
       addPantryTerm(ingredientInputEl.value);
       ingredientInputEl.value = '';
     });
@@ -615,6 +652,7 @@ declare(strict_types=1);
       state.search = '';
       state.category = 'All';
       state.pantryTerms = [];
+      state.liveIngredient = '';
       if (searchInputEl) searchInputEl.value = '';
       if (ingredientInputEl) ingredientInputEl.value = '';
       refreshRecipes();
