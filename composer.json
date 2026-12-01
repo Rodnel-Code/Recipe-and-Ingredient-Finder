@@ -1,0 +1,16 @@
+{
+  "name": "hearth-and-pantry/recipe-finder",
+  "description": "Hearth & Pantry - Recipe & Ingredient Finder",
+  "type": "project",
+  "require": {
+    "php": "^8.1",
+    "ext-mongodb": "*",
+    "mongodb/mongodb": "^2.5"
+  },
+  "autoload": {
+    "files": [
+      "config/db.php",
+      "includes/helpers.php"
+    ]
+  }
+}
