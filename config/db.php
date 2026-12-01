@@ -328,6 +328,46 @@ final class RecipeDatabase
     }
 
     /**
+     * Remove duplicate recipe documents sharing the same name (case-insensitive), keeping the newest one.
+     */
+    public function deduplicateByName(): int
+    {
+        $all = $this->findAll([], ['sort' => ['createdAt' => -1]]);
+        $seen = [];
+        $duplicateObjectIds = [];
+
+        foreach ($all as $doc) {
+            $key = strtolower(trim((string) ($doc['name'] ?? '')));
+            if ($key === '') {
+                continue;
+            }
+            if (isset($seen[$key])) {
+                $oid = $this->parseObjectId((string) ($doc['_id'] ?? ''));
+                if ($oid !== null) {
+                    $duplicateObjectIds[] = $oid;
+                }
+            } else {
+                $seen[$key] = true;
+            }
+        }
+
+        if (empty($duplicateObjectIds)) {
+            return 0;
+        }
+
+        $filter = ['_id' => ['$in' => $duplicateObjectIds]];
+        if ($this->clientCollection !== null) {
+            $result = $this->clientCollection->deleteMany($filter);
+            return (int) $result->getDeletedCount();
+        }
+
+        $bulk = new \MongoDB\Driver\BulkWrite();
+        $bulk->delete($filter, ['limit' => 0]);
+        $result = $this->manager->executeBulkWrite($this->getNamespace(), $bulk);
+        return (int) $result->getDeletedCount();
+    }
+
+    /**
      * Upsert a recipe document matched by exact recipe name (prevents duplicates on re-seed).
      *
      * @param array<string, mixed> $document

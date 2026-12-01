@@ -151,28 +151,6 @@ function getSampleRecipes(): array
             ],
             'createdAt' => new \MongoDB\BSON\UTCDateTime(($now - 3600 * 4) * 1000),
         ],
-        [
-            'name' => 'Cardamom Brioche French Toast',
-            'category' => 'Breakfast',
-            'image_url' => 'assets/images/recipes/cardamom-brioche.svg',
-            'ingredients' => [
-                'Brioche bread (6 thick slices)',
-                'Eggs (3 large)',
-                'Heavy cream (1/2 cup)',
-                'Whole milk (1/2 cup)',
-                'Ground cardamom (1 tsp)',
-                'Honey (2 tbsp)',
-                'Unsalted butter (2 tbsp)',
-                'Vanilla extract (1 tsp)',
-            ],
-            'instructions' => [
-                'Whisk together eggs, heavy cream, milk, ground cardamom, vanilla extract, and 1 tablespoon of honey in a shallow baking dish.',
-                'Soak each brioche slice for 20 seconds per side so the custard absorbs without making the bread soggy.',
-                'Melt butter in a cast-iron skillet over medium-low heat. Cook soaked slices for 3–4 minutes per side until deeply golden.',
-                'Serve immediately drizzled with remaining honey and a pinch of flaky salt.',
-            ],
-            'createdAt' => new \MongoDB\BSON\UTCDateTime(($now - 3600 * 2) * 1000),
-        ],
     ];
 }
 
@@ -184,6 +162,7 @@ function getLegacyReplacedRecipeNames(): array
         'Brown Butter Pear Galette',
         'Creamy Roasted Carrot & Ginger Soup',
         'Spiced Chickpea & Herb Flatbread',
+        'Cardamom Brioche French Toast',
     ];
 }
 
@@ -191,8 +170,9 @@ function seedRecipesIfEmpty(RecipeDatabase $db): int
 {
     if ($db->existsAnyByName(getLegacyReplacedRecipeNames())) {
         refreshSeedRecipes($db);
-        return count(getSampleRecipes());
     }
+    $db->deduplicateByName();
+
     if ($db->count() > 0) {
         return 0;
     }
