@@ -200,6 +200,67 @@ $pageTitle = $pageTitle ?? 'Hearth & Pantry — Recipe & Ingredient Finder';
         transform: translateY(0) scale(1);
       }
     }
+    @keyframes cardEnter {
+      from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    @keyframes cardExit {
+      from {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+      to {
+        opacity: 0;
+        transform: scale(0.95) translateY(-6px);
+      }
+    }
+    @keyframes cardNewGlow {
+      0% {
+        box-shadow: 0 0 0 0 rgba(159, 60, 22, 0.35);
+      }
+      70% {
+        box-shadow: 0 0 0 8px rgba(159, 60, 22, 0);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(159, 60, 22, 0);
+      }
+    }
+    .card-enter {
+      animation: cardEnter 240ms cubic-bezier(0.2, 0, 0, 1) both;
+      animation-delay: min(calc(var(--card-index, 0) * 35ms), 210ms);
+    }
+    .card-exit {
+      animation: cardExit 180ms cubic-bezier(0.3, 0, 1, 1) forwards;
+      pointer-events: none;
+    }
+    .card-new {
+      animation: cardEnter 260ms cubic-bezier(0.2, 0, 0, 1) both, cardNewGlow 1.1s ease-out 180ms;
+    }
+    .recipe-card-hover {
+      transition: transform 180ms ease-out, box-shadow 180ms ease-out, border-color 150ms ease-out;
+    }
+    .recipe-card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 10px 24px -10px rgba(36, 25, 22, 0.16);
+    }
+    .dark .recipe-card-hover:hover {
+      box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .card-enter, .card-exit, .card-new, dialog[open] {
+        animation: none !important;
+      }
+      .recipe-card-hover, .recipe-card-hover img {
+        transition: none !important;
+        transform: none !important;
+      }
+    }
   </style>
 </head>
 <body class="min-h-screen overflow-x-hidden bg-light-surface text-light-on-surface dark:bg-dark-surface dark:text-dark-on-surface font-body antialiased selection:bg-light-secondary-container selection:text-light-on-surface">

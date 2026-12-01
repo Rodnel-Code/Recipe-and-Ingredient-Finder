@@ -19,6 +19,7 @@ declare(strict_types=1);
       category: window.__INITIAL_FILTERS__?.category || 'All',
       pantryTerms: window.__INITIAL_FILTERS__?.ingredients || [],
       liveIngredient: '',
+      newlyAddedId: null,
       pendingDeleteId: null,
       activeDetailId: null,
     };
@@ -257,7 +258,7 @@ declare(strict_types=1);
       gridEl.classList.remove('hidden');
 
       gridEl.innerHTML = state.recipes
-        .map((recipe) => {
+        .map((recipe, idx) => {
           const id = escapeHtml(recipe._id);
           const name = escapeHtml(recipe.name);
           const category = escapeHtml(recipe.category);
@@ -266,6 +267,8 @@ declare(strict_types=1);
           const instructions = Array.isArray(recipe.instructions) ? recipe.instructions : [];
           const matched = Array.isArray(recipe.matchedIngredients) ? recipe.matchedIngredients : [];
           const missing = Array.isArray(recipe.missingIngredients) ? recipe.missingIngredients : [];
+          const isNew = state.newlyAddedId && state.newlyAddedId === recipe._id;
+          const isSearchActive = state.search.trim() !== '' || hasPantry;
 
           const matchHtml = hasPantry
             ? `
@@ -275,6 +278,9 @@ declare(strict_types=1);
                     ${matched.length} of ${ingredients.length} ingredients matched
                   </span>
                   <span class="font-mono text-light-outline dark:text-dark-outline">${recipe.matchPercent ?? 0}%</span>
+                </div>
+                <div class="w-full h-1.5 rounded-full bg-light-surface-container dark:bg-dark-surface-container overflow-hidden">
+                  <div class="h-full rounded-full bg-success dark:bg-emerald-400 transition-all duration-300 ease-out" style="width: ${recipe.matchPercent ?? 0}%"></div>
                 </div>
                 ${
                   matched.length > 0
@@ -290,10 +296,14 @@ declare(strict_types=1);
             `
             : `<p class="font-body text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant line-clamp-2">${ingredients.map(escapeHtml).join(', ')}</p>`;
 
+          const cardAnimClass = isNew ? 'card-new border-light-primary dark:border-dark-primary' : 'card-enter';
+          const searchHighlightClass = !isNew && isSearchActive ? 'ring-1 ring-light-primary/20 dark:ring-dark-primary/20' : '';
+
           return `
             <article
               data-recipe-id="${id}"
-              class="h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg overflow-hidden flex flex-col transition-colors duration-state-change ease-state-change hover:border-light-primary dark:hover:border-dark-primary"
+              style="--card-index: ${idx}"
+              class="group/card h-full bg-light-surface-container-lowest dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant rounded-lg overflow-hidden flex flex-col recipe-card-hover hover:border-light-primary dark:hover:border-dark-primary ${cardAnimClass} ${searchHighlightClass}"
             >
               <!-- Fixed Aspect Ratio Card Image Holder -->
               <button
@@ -307,7 +317,7 @@ declare(strict_types=1);
                   src="${imageUrl}"
                   alt="${name}"
                   loading="lazy"
-                  class="w-full h-full object-cover"
+                  class="w-full h-full object-cover transition-transform duration-300 ease-out group-hover/card:scale-[1.03]"
                   onerror="this.onerror=null;this.src='${FALLBACK_IMAGE}';"
                 />
               </button>
@@ -528,6 +538,7 @@ declare(strict_types=1);
           return;
         }
         formModal.close();
+        state.newlyAddedId = !id && data.id ? data.id : null;
         showToast(data.message || (id ? 'Recipe updated.' : 'Recipe saved.'));
         try {
           const allRes = await fetch('/api/read.php');
@@ -535,20 +546,24 @@ declare(strict_types=1);
           if (allRes.ok && allData.ok) state.allRecipes = allData.recipes || [];
         } catch (_) {}
         await refreshRecipes(true);
+        if (state.newlyAddedId) {
+          setTimeout(() => { state.newlyAddedId = null; }, 1400);
+        }
       } catch (err) {
         errorBanner.textContent = 'Network error while saving recipe.';
         errorBanner.classList.remove('hidden');
       }
     });
 
-    // Confirm Delete
+    // Confirm Delete (with smooth card exit animation)
     document.getElementById('confirm-delete-btn')?.addEventListener('click', async () => {
       if (!state.pendingDeleteId) return;
+      const targetId = state.pendingDeleteId;
       try {
         const res = await fetch('/api/delete.php', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ id: state.pendingDeleteId }),
+          body: JSON.stringify({ id: targetId }),
         });
         const data = await res.json();
         if (!res.ok || !data.ok) {
@@ -558,12 +573,23 @@ declare(strict_types=1);
         deleteModal.close();
         state.pendingDeleteId = null;
         showToast(data.message || 'Recipe deleted.');
+
+        const cardEl = gridEl?.querySelector(`[data-recipe-id="${CSS.escape(targetId)}"]`);
+        if (cardEl) {
+          cardEl.classList.remove('card-enter', 'card-new');
+          cardEl.classList.add('card-exit');
+          await new Promise((resolve) => setTimeout(resolve, 180));
+        }
+
+        state.allRecipes = state.allRecipes.filter((r) => r._id !== targetId);
+        state.recipes = state.recipes.filter((r) => r._id !== targetId);
+        renderRecipes();
+
         try {
           const allRes = await fetch('/api/read.php');
           const allData = await allRes.json();
           if (allRes.ok && allData.ok) state.allRecipes = allData.recipes || [];
         } catch (_) {}
-        await refreshRecipes(true);
       } catch (err) {
         showToast('Network error while deleting recipe.', true);
       }
