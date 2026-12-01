@@ -416,11 +416,13 @@ final class RecipeDatabase
     }
 }
 
-function getRecipeDb(): RecipeDatabase
-{
-    static $instance = null;
-    if ($instance === null) {
-        $instance = new RecipeDatabase();
+if (!function_exists('getRecipeDb')) {
+    function getRecipeDb(): RecipeDatabase
+    {
+        static $instance = null;
+        if ($instance === null) {
+            $instance = new RecipeDatabase();
+        }
+        return $instance;
     }
-    return $instance;
 }
