@@ -32,10 +32,10 @@ require __DIR__ . '/partials/header.php';
   <section aria-labelledby="library-heading" class="flex flex-col gap-gutter-lg">
     <div class="flex flex-col gap-gutter-xs max-w-2xl">
       <h1 id="library-heading" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface">
-        Luto Ta! Ano Ara sa Kusina?.
+        Luto Ta! Ano Ara sa Kusina?
       </h1>
       <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        May ara ingredients? Luto ta! Pangitaa ang recipe mo kag tan-awon ta kung ano pa ang kulang. Indi na magduwa-duwa kon ano sud-an!
+        Pangitaa ang recipes mo, pili sang sud-an, kag lantawa sa ref kung ano nga ingredients ang may ara ka. Wala sang sayang, tipid pa!
       </p>
     </div>
 
