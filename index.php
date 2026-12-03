@@ -32,10 +32,10 @@ require __DIR__ . '/partials/header.php';
   <section aria-labelledby="library-heading" class="flex flex-col gap-gutter-lg">
     <div class="flex flex-col gap-gutter-xs max-w-2xl">
       <h1 id="library-heading" class="font-headline text-display-lg-mobile md:text-display-lg text-light-on-surface dark:text-dark-on-surface">
-        Cook with what&rsquo;s already in your pantry
+        Luto Ta! Ano Ara sa Kusina?.
       </h1>
       <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-        Search your personal recipe library by dish name, browse by meal category, or add ingredients you have on hand to see matched and missing ingredients.
+        May ara ingredients? Luto ta! Pangitaa ang recipe mo kag tan-awon ta kung ano pa ang kulang. Indi na magduwa-duwa kon ano sud-an!
       </p>
     </div>
 
