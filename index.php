@@ -20,7 +20,7 @@ try {
     $dbError = $e->getMessage();
 }
 
-$quickPantryStaples = [];
+$quickPantryStaples = ['Pork','Chicken','Sugar','Banana','Garlic','Salt'];
 
 require __DIR__ . '/partials/head.php';
 require __DIR__ . '/partials/header.php';
