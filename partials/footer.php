@@ -4,7 +4,7 @@ declare(strict_types=1);
 <footer class="border-t border-light-outline-variant dark:border-dark-outline-variant bg-light-surface-container-low dark:bg-dark-surface-container-low mt-gutter-xl">
   <div class="max-w-7xl mx-auto px-gutter-md sm:px-page-margin py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-sm text-body-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
     <p>Hearth &amp; Pantry &mdash; Warm, uncluttered kitchen recipe library.</p>
-    <p class="font-mono text-label-sm text-light-outline dark:text-dark-outline">Jeolee</p>
+    <p class="font-mono text-label-sm text-light-outline dark:text-dark-outline">Group 6</p>
   </div>
 </footer>
 </div>
